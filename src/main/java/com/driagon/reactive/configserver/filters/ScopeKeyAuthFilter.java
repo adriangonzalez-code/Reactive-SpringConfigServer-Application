@@ -38,12 +38,10 @@ public final class ScopeKeyAuthFilter extends AuthenticationWebFilter {
         HttpHeaders headers = exchange.getRequest().getHeaders();
         String name = headers.getFirst("X-Scope-Name");
         String key = headers.getFirst("X-Scope-Access-Key");
-        if (name == null && key == null) {
-            return Mono.empty();
-        }
-        if (!StringUtils.hasText(name) || !StringUtils.hasText(key) || headers.containsHeader(HttpHeaders.AUTHORIZATION)) {
+        if ((name == null && key == null) || (!StringUtils.hasText(name) || !StringUtils.hasText(key) || !headers.containsHeader(HttpHeaders.AUTHORIZATION))) {
             return Mono.error(new BadCredentialsException("Invalid scope credentials"));
         }
+
         return Mono.just(UsernamePasswordAuthenticationToken.unauthenticated(name, key));
     }
 }
