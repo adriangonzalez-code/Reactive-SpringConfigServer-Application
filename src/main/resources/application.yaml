@@ -1,0 +1,9 @@
+spring:
+  application:
+    name: reactive-config-server
+
+  cassandra:
+    contact-points: localhost:9042
+    local-datacenter: datacenter1
+    keyspace-name: config_server
+    schema-action: create_if_not_exists
