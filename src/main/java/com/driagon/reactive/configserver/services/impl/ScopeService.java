@@ -11,7 +11,6 @@ import com.driagon.reactive.configserver.services.IScopeService;
 import com.driagon.reactive.errorhandler.exceptions.BusinessException;
 import com.driagon.reactive.errorhandler.exceptions.NotFoundException;
 import lombok.RequiredArgsConstructor;
-import org.jspecify.annotations.NonNull;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -31,7 +30,10 @@ public class ScopeService implements IScopeService {
         return scopeRepository.findScopeByName(request.getName())
                 .flatMap(existing -> Mono.<CreatedScopeResponse>error(
                         new BusinessException("Scope with name " + request.getName() + " already exists")))
-                .switchIfEmpty(Mono.defer(() -> createAndGetScope(request)));
+                .switchIfEmpty(Mono.defer(() -> {
+                    Scope scope = this.scopeMapper.mapCreateScopeRequestToScopeEntity(request);
+                    return this.scopeRepository.save(scope).map(this.scopeMapper::mapScopeEntityToCreatedScopeResponse);
+                }));
     }
 
     @Override
@@ -47,13 +49,6 @@ public class ScopeService implements IScopeService {
                 .map(scopeMapper::mapScopeEntityToGetScopeResponse);
     }
 
-    /**
-     * Updates an existing scope based on the provided ID and request.
-     *
-     * @param id      The ID of the scope to update.
-     * @param request The request containing the updated details for the scope.
-     * @return A Mono emitting the response containing the updated scope details.
-     */
     @Override
     public Mono<GetScopeResponse> updateScope(UUID id, UpdateScopeRequest request) {
         return scopeRepository.findById(id)
@@ -63,11 +58,5 @@ public class ScopeService implements IScopeService {
                     return scopeRepository.save(existingScope);
                 })
                 .map(scopeMapper::mapScopeEntityToGetScopeResponse);
-    }
-
-    private @NonNull Mono<CreatedScopeResponse> createAndGetScope(CreateScopeRequest request) {
-        Scope scope = this.scopeMapper.mapCreateScopeRequestToScopeEntity(request);
-        return this.scopeRepository.save(scope)
-                .map(this.scopeMapper::mapScopeEntityToCreatedScopeResponse);
     }
 }
