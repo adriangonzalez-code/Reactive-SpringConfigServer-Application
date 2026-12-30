@@ -42,4 +42,12 @@ public interface IScopeService {
      * @return A Mono emitting the response containing the updated scope details.
      */
     Mono<GetScopeResponse> updateScope(UUID id, UpdateScopeRequest request);
+
+    /**
+     * Checks if a scope exists based on the provided ID.
+     *
+     * @param id The ID of the scope to check.
+     * @return A Mono emitting true if the scope exists, false otherwise.
+     */
+    Mono<Boolean> existsById(UUID id);
 }

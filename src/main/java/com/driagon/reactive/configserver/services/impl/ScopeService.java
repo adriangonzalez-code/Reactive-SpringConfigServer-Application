@@ -27,9 +27,9 @@ public class ScopeService implements IScopeService {
 
     @Override
     public Mono<CreatedScopeResponse> createScope(CreateScopeRequest request) {
-        return scopeRepository.findScopeByName(request.getName())
+        return scopeRepository.findScopeByName(request.name())
                 .flatMap(existing -> Mono.<CreatedScopeResponse>error(
-                        new BusinessException("Scope with name " + request.getName() + " already exists")))
+                        new BusinessException("Scope with name " + request.name() + " already exists")))
                 .switchIfEmpty(Mono.defer(() -> {
                     Scope scope = this.scopeMapper.mapCreateScopeRequestToScopeEntity(request);
                     return this.scopeRepository.save(scope).map(this.scopeMapper::mapScopeEntityToCreatedScopeResponse);
@@ -58,5 +58,16 @@ public class ScopeService implements IScopeService {
                     return scopeRepository.save(existingScope);
                 })
                 .map(scopeMapper::mapScopeEntityToGetScopeResponse);
+    }
+
+    /**
+     * Checks if a scope exists based on the provided ID.
+     *
+     * @param id The ID of the scope to check.
+     * @return A Mono emitting true if the scope exists, false otherwise.
+     */
+    @Override
+    public Mono<Boolean> existsById(UUID id) {
+        return scopeRepository.existsById(id);
     }
 }
